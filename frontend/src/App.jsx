@@ -64,6 +64,7 @@ const BackupPage = lazy(() => import('./modules/backup/BackupPage.jsx'))
 const InduccionHome = lazy(() => import('./modules/induccion/InduccionHome.jsx'))
 const CertificadoPage = lazy(() => import('./modules/induccion/CertificadoPage.jsx'))
 import InstallBanner from './pwa/InstallBanner.jsx'
+import AvisosEmergentes from './components/AvisosEmergentes.jsx'
 import CookieConsent from './legal/CookieConsent.jsx'
 const LegalPage = lazy(() => import('./legal/LegalPage.jsx'))
 const PreferenciasNotificacionesPage = lazy(() => import('./modules/notificaciones/PreferenciasNotificacionesPage.jsx'))
@@ -88,6 +89,9 @@ const DiagnosticoPage = lazy(() => import('./escritorio/DiagnosticoPage.jsx'))
 export default function App() {
   return (
     <AuthProvider>
+      {/* Fuera de GateMantenimiento y de las rutas: los avisos deben verse en
+          cualquier pantalla y en ambos shells. */}
+      <AvisosEmergentes />
       {/* PlataformaProvider envuelve TODO y va por fuera de BrowserRouter: el
           estado de mantenimiento no depende de la ruta, y GateMantenimiento
           necesita poder sustituir la aplicación entera —incluido el login—

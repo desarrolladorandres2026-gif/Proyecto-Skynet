@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Moon, Sun } from 'lucide-react'
-import { Toaster } from 'sonner'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { MODULOS_REGISTRO } from '../config/modulosRegistry.js'
 import { useNovedades } from '../hooks/useNovedades.js'
@@ -113,7 +112,6 @@ export default function AppLayout() {
   return (
     <div className="panel-shell zp-app">
       <TematicaEfectos />
-      <Toaster position="bottom-right" theme={tema} />
       <CommandPalette abierto={paletaAbierta} onAbrirCambio={setPaletaAbierta} modulosVisibles={modulosVisibles} />
       <BarraSuperior onBuscar={() => setPaletaAbierta(true)} tema={tema} onAlternarTema={alternarTema} />
       <div className="zp-body">

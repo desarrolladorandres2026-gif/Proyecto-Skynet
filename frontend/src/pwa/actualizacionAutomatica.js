@@ -49,7 +49,7 @@ export function registrarActualizacionAutomatica() {
   // que nunca abrió la app) dispararía 'controllerchange' al reclamar la
   // pestaña y recargaríamos una página recién abierta que ya está al día.
   // Solo hay "versión nueva" si antes ya había una versión controlando.
-  const habiaControlador = Boolean(navigator.serviceWorker.controller)
+  let habiaControlador = Boolean(navigator.serviceWorker.controller)
 
   const alDetectarVersionNueva = () => {
     if (!habiaControlador) return
@@ -58,7 +58,13 @@ export function registrarActualizacionAutomatica() {
     aplicarVersionNueva()
   }
 
-  navigator.serviceWorker.addEventListener('controllerchange', alDetectarVersionNueva)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    alDetectarVersionNueva()
+    // Desde el primer cambio ya hay una versión controlando: el siguiente es
+    // un despliegue. Sin esto, una app recién instalada que queda abierta en
+    // el celular ignoraba todas las actualizaciones hasta cerrarla.
+    habiaControlador = true
+  })
 
   registerSW({
     immediate: true,

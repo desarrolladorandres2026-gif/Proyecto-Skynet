@@ -310,8 +310,8 @@ export default function MobileShell() {
         </NavLink>
         {/* logout() espera al backend: si la cookie httpOnly no se pudo borrar,
             la sesión SIGUE viva en el servidor y hay que decirlo en vez de
-            mandar al login como si nada. Este shell no monta el Toaster de
-            sonner (vive en AppLayout), así que el aviso va en línea. */}
+            mandar al login como si nada. El aviso va en línea, junto al
+            botón que falló. */}
         <button
           type="button"
           onClick={async () => setErrorLogout(await logout())}
