@@ -126,6 +126,32 @@ describe('flujo de Requerimientos con notificaciones', () => {
     expect(avisosSolicitante.some((e) => e.titulo.includes('despachado'))).toBe(true)
   })
 
+  it('crearRequerimiento de compra asigna siempre la fecha actual a cada ítem', async () => {
+    const { actor: actorSolicitante } = await crearUsuarioConPermiso(null)
+    const antes = Date.now()
+    const fechaVieja = new Date('2020-01-01T00:00:00.000Z')
+
+    const req = await crearRequerimiento(
+      {
+        tipo: 'compra',
+        itemsCompra: [
+          { descripcionProducto: 'Lapicero', cantidad: 3 },
+          { descripcionProducto: 'Cuaderno', cantidad: 2, fechaSolicitud: fechaVieja },
+        ],
+      },
+      actorSolicitante
+    )
+    const despues = Date.now()
+
+    expect(req.itemsCompra).toHaveLength(2)
+    for (const item of req.itemsCompra) {
+      const ts = new Date(item.fechaSolicitud).getTime()
+      expect(ts).toBeGreaterThanOrEqual(antes)
+      expect(ts).toBeLessThanOrEqual(despues)
+      expect(ts).toBe(new Date(req.fechaSolicitud).getTime())
+    }
+  })
+
   it('marcar Bodega como "pendiente" (estado de entrada) no genera aviso al solicitante', async () => {
     const { actor: actorSolicitante, usuario: solicitante } = await crearUsuarioConPermiso(null)
     const { actor: actorFinanciero, passwordPlano: passFinanciero } =

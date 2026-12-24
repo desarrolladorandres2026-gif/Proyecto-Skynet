@@ -81,26 +81,26 @@ export function validarItemsCompra(items) {
     if (!item?.descripcionProducto?.trim()) {
       throw new ErrorValidacion('La descripción del producto es obligatoria en cada ítem')
     }
-    if (!item.fechaSolicitud || Number.isNaN(new Date(item.fechaSolicitud).getTime())) {
-      throw new ErrorValidacion('La fecha de la solicitud es obligatoria en cada ítem')
-    }
     if (!item.cantidad || Number(item.cantidad) < 1) {
       throw new ErrorValidacion('La cantidad debe ser mayor a 0 en cada ítem')
     }
   }
 }
 
-export function normalizarItemsCompra(items) {
-  return items.map((item) => ({
-    fechaSolicitud: new Date(item.fechaSolicitud),
-    descripcionProducto: String(item.descripcionProducto).trim(),
-    cantidad: Number(item.cantidad),
-    destino: item.destino ? String(item.destino).trim() : '',
-    // El cliente puede mandar el id o el artículo poblado; la validación contra
-    // el catálogo (y el snapshot del nombre) la hace resolverArticulosItems.
-    articulo: item.articulo?._id || item.articulo || null,
-    presentacion: item.presentacion ? String(item.presentacion).trim() : '',
-  }))
+export function normalizarItemsCompra(items, fechaPorDefecto = new Date()) {
+  return items.map((item) => {
+    const fecha = item.fechaSolicitud ? new Date(item.fechaSolicitud) : null
+    return {
+      fechaSolicitud: fecha && !Number.isNaN(fecha.getTime()) ? fecha : fechaPorDefecto,
+      descripcionProducto: String(item.descripcionProducto).trim(),
+      cantidad: Number(item.cantidad),
+      destino: item.destino ? String(item.destino).trim() : '',
+      // El cliente puede mandar el id o el artículo poblado; la validación contra
+      // el catálogo (y el snapshot del nombre) la hace resolverArticulosItems.
+      articulo: item.articulo?._id || item.articulo || null,
+      presentacion: item.presentacion ? String(item.presentacion).trim() : '',
+    }
+  })
 }
 
 // Cruza cada ítem con el catálogo de Bodega. Un id enviado por el cliente se
@@ -163,6 +163,7 @@ export async function crearRequerimiento(datos, usuarioActor) {
     throw new ErrorValidacion('El cargo del solicitante es obligatorio')
   }
 
+  const ahora = new Date()
   const datosCreacion = {
     tipo,
     solicitante: usuarioActor.id_usuario,
@@ -170,11 +171,17 @@ export async function crearRequerimiento(datos, usuarioActor) {
     areaOProceso: areaOProceso ? String(areaOProceso).trim() : '',
     dirigidoAlmacen: dirigidoAlmacen === true,
     estado: 'pendiente_financiero',
+    fechaSolicitud: ahora,
   }
 
   if (tipo === 'compra') {
     validarItemsCompra(itemsCompra)
-    datosCreacion.itemsCompra = await resolverArticulosItems(normalizarItemsCompra(itemsCompra))
+    datosCreacion.itemsCompra = await resolverArticulosItems(
+      normalizarItemsCompra(
+        itemsCompra.map((item) => ({ ...item, fechaSolicitud: ahora })),
+        ahora
+      )
+    )
     datosCreacion.versionOriginal = { areaOProceso: datosCreacion.areaOProceso, itemsCompra: datosCreacion.itemsCompra }
   } else {
     validarDetalleServicio(detalleServicio)
@@ -238,7 +245,9 @@ async function aplicarEdicionFinanciero(doc, cambios, usuarioActor) {
   if (cambios.areaOProceso !== undefined) doc.areaOProceso = String(cambios.areaOProceso).trim()
   if (doc.tipo === 'compra' && cambios.itemsCompra !== undefined) {
     validarItemsCompra(cambios.itemsCompra)
-    doc.itemsCompra = await resolverArticulosItems(normalizarItemsCompra(cambios.itemsCompra))
+    doc.itemsCompra = await resolverArticulosItems(
+      normalizarItemsCompra(cambios.itemsCompra, doc.fechaSolicitud || new Date())
+    )
   }
   if (doc.tipo === 'servicio' && cambios.detalleServicio !== undefined) {
     validarDetalleServicio(cambios.detalleServicio)

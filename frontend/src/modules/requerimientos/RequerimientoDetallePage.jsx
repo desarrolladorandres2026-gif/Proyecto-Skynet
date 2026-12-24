@@ -8,7 +8,7 @@ import { useAutoRefresh } from '../../hooks/useAutoRefresh.js'
 import { invalidarCachePorPrefijo } from '../../hooks/useDatosConCache.js'
 import {
   Btn, Badge, Card, ErrorMsg, OkMsg, Field, Input, Select, Textarea, Modal,
-  TablaWrap, Th, Td, fmtFecha, fmtFechaHora, aInputFecha,
+  TablaWrap, Th, Td, fmtFecha, fmtFechaHora,
 } from '../../components/ui.jsx'
 import ReautenticacionModal from '../../components/ReautenticacionModal.jsx'
 import { generarPdfRequerimiento } from '../../pdf/requerimientoPdf.js'
@@ -109,7 +109,7 @@ export default function RequerimientoDetallePage() {
       setReq(requerimiento)
       if (!silencioso) {
         setAreaOProceso(requerimiento.areaOProceso || '')
-        setItems((requerimiento.itemsCompra || []).map((it) => ({ ...it, fechaSolicitud: aInputFecha(it.fechaSolicitud) })))
+        setItems(requerimiento.itemsCompra || [])
         setDetalle(requerimiento.detalleServicio || { descripcionTipoServicio: '', competencia: '', laboresADesarrollar: '', requisitosSST: '' })
         setAnalisisTecnico(requerimiento.financiero?.analisisTecnico || '')
         setError('')

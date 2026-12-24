@@ -5,7 +5,6 @@ import ArticuloSelector from './ArticuloSelector.jsx'
 
 export function filaVaciaCompra() {
   return {
-    fechaSolicitud: new Date().toISOString().slice(0, 10),
     descripcionProducto: '',
     articulo: null,
     presentacion: '',
@@ -102,10 +101,9 @@ export default function FormularioCompra({ items, onChange }) {
           <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Agregar producto
         </Btn>
       </div>
-      {/* Debajo de sm, la tabla de 4 inputs obliga a scrollear horizontalmente
-          para llenar cada campo (no se ve "Descripción" mientras se escribe
-          "Fecha") — cada producto pasa a ser su propia tarjeta con los campos
-          apilados, mismos Field/Input que ya usa el resto del formulario. */}
+      {/* Debajo de sm, la tabla obliga a scrollear horizontalmente para
+          llenar cada campo — cada producto pasa a ser su propia tarjeta con los
+          campos apilados, mismos Field/Input que ya usa el resto del formulario. */}
       <div className="grid gap-3 sm:hidden">
         {items.map((it, i) => (
           <div key={i} className="space-y-2 rounded-lg border border-brand-600/15 p-3 dark:border-brand-400/10">
@@ -119,14 +117,6 @@ export default function FormularioCompra({ items, onChange }) {
                 </Btn>
               )}
             </div>
-            <Field label="Fecha">
-              <Input
-                type="date"
-                required
-                value={it.fechaSolicitud}
-                onChange={(e) => actualizarFila(i, 'fechaSolicitud', e.target.value)}
-              />
-            </Field>
             <div>
               <span className="panel-mono mb-1.5 block text-[11px] tracking-[0.1em] text-brand-700/80 uppercase dark:text-brand-300/80">
                 Descripción del producto
@@ -154,7 +144,6 @@ export default function FormularioCompra({ items, onChange }) {
       <TablaWrap className="hidden sm:block">
         <thead>
           <tr>
-            <Th>Fecha</Th>
             <Th>Descripción del producto</Th>
             <Th>Cantidad</Th>
             <Th>Destino</Th>
@@ -164,14 +153,6 @@ export default function FormularioCompra({ items, onChange }) {
         <tbody>
           {items.map((it, i) => (
             <tr key={i}>
-              <Td>
-                <Input
-                  type="date"
-                  required
-                  value={it.fechaSolicitud}
-                  onChange={(e) => actualizarFila(i, 'fechaSolicitud', e.target.value)}
-                />
-              </Td>
               <Td className="min-w-[16rem]">{campoDescripcion(it, i)}</Td>
               <Td>
                 <Input
